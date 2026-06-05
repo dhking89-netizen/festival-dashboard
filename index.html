@@ -242,9 +242,12 @@
         <p>군집 시너지로 효율 <strong>최대 5배↑</strong>.<br>강원·경기 가을 축제 군락: 단독 16 → 연계 884 <strong>(+5,483%)</strong></p>
       </div>
     </div>
-    <div class="chart-grid chart-grid-2">
+    <div class="chart-grid">
       <div class="chart-card"><h3>축제 간 거리에 따른 효율지표 — "30km 마지노선"</h3><div class="chart-wrap"><canvas id="distChart"></canvas></div></div>
-      <div class="chart-card"><h3>중복 개최 여부별 효율지표 평균 비교</h3><div class="chart-wrap"><canvas id="overlapChart"></canvas></div></div>
+    </div>
+    <div class="chart-grid chart-grid-2">
+      <div class="chart-card"><h3>① 성과유형별 축제 건수</h3><div class="chart-wrap"><canvas id="overlapCountChart"></canvas></div></div>
+      <div class="chart-card"><h3>② 성과유형별 평균 효율지표</h3><div class="chart-wrap"><canvas id="overlapChart"></canvas></div></div>
     </div>
     <div class="chart-card">
       <h3>실제 시너지 사례 vs 자기잠식 사례</h3>
@@ -513,15 +516,32 @@ function updateDistanceCharts() {
   const solo=filtered.filter(d=>d.중복수==0&&d.효율지표>0);
   const syn=filtered.filter(d=>d.성과유형==='시너지'&&d.효율지표>0);
   const can=filtered.filter(d=>d.성과유형==='자기잠식'&&d.효율지표>0);
+  // ① 건수 차트
+  destroyChart('overlapCountChart');
+  charts['overlapCountChart']=new Chart(document.getElementById('overlapCountChart'),{
+    type:'bar',
+    data:{ labels:['🟢 시너지','⬜ 단독 개최','🔴 자기잠식'],
+      datasets:[{ label:'축제 건수',
+        data:[syn.length, solo.length, can.length],
+        backgroundColor:['#27AE60','#4A90C4','#C0392B'], borderRadius:6 }] },
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false },
+        tooltip:{ callbacks:{ label: ctx => ctx.parsed.y.toLocaleString()+'건' } } },
+      scales:{ y:{ beginAtZero:true, title:{ display:true, text:'축제 수 (건)' } } } }
+  });
+  // ② 효율 일반 스케일 차트
   destroyChart('overlapChart');
   charts['overlapChart']=new Chart(document.getElementById('overlapChart'),{
     type:'bar',
     data:{ labels:['🟢 시너지','⬜ 단독 개최','🔴 자기잠식'],
       datasets:[{ label:'평균 효율지표',
-        data:[avg(syn,'효율지표').toFixed(0),avg(solo,'효율지표').toFixed(0),avg(can,'효율지표').toFixed(0)],
+        data:[avg(syn,'효율지표').toFixed(1), avg(solo,'효율지표').toFixed(1), avg(can,'효율지표').toFixed(1)],
         backgroundColor:['#27AE60','#4A90C4','#C0392B'], borderRadius:6 }] },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } },
-      scales:{ y:{ beginAtZero:true } } }
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false },
+        tooltip:{ callbacks:{ label: ctx => '평균 효율: '+Number(ctx.parsed.y).toLocaleString() } } },
+      scales:{ y:{ beginAtZero:true, title:{ display:true, text:'평균 효율지표' },
+        ticks:{ callback: val => val.toLocaleString() } } } }
   });
 
   // 사례별
